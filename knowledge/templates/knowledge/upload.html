@@ -1,0 +1,29 @@
+{% extends "admin/base_site.html" %} {% block content %}
+<div class="container mt-4">
+  <h2 class="mb-4">Upload Document</h2>
+
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="card p-4">
+      <h5 class="mb-3">Document Information</h5>
+
+      {{ document_form.as_p }}
+
+      <hr />
+
+      <h5 class="mb-3">Document File</h5>
+
+      {{ version_form.as_p }}
+
+      <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Upload Document</button>
+
+        <a href="{% url 'knowledge:library' %}" class="btn btn-secondary">
+          Cancel
+        </a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
