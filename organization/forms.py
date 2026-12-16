@@ -1,6 +1,6 @@
 from django import forms
+from .models import OrgUnit, Position
 
-from .models import OrgUnit
 
 
 class OrgUnitForm(forms.ModelForm):
@@ -71,3 +71,40 @@ class OrgUnitForm(forms.ModelForm):
                 current = current.parent
 
         return parent
+
+
+class PositionForm(forms.ModelForm):
+
+    class Meta:
+        model = Position
+        fields = [
+            'title',
+            'code',
+            'org_unit',
+        ]
+
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter position title'
+            }),
+            'code': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter position code'
+            }),
+            'org_unit': forms.Select(attrs={
+                'class': 'form-select'
+            }),
+        }
+
+    def __init__(self, *args, department=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['org_unit'].required = False
+        self.fields['org_unit'].queryset = OrgUnit.objects.none()
+
+        if department:
+            self.fields['org_unit'].queryset = OrgUnit.objects.filter(
+                department=department,
+                is_active=True
+            )

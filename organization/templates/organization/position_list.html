@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Positions | e-Connect</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background: #f5f7fb;
+        font-family: Arial, sans-serif;
+      }
+
+      .navbar {
+        background: #12345a;
+      }
+
+      .page-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+      }
+
+      .btn-primary {
+        background: #12345a;
+        border-color: #12345a;
+      }
+
+      .btn-primary:hover {
+        background: #0d2745;
+      }
+
+      .unit-heading {
+        background: #f1f4f9;
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-dark px-4">
+      <a class="navbar-brand fw-bold" href="{% url 'organization:overview' %}">
+        e-Connect | MLGRD
+      </a>
+    </nav>
+
+    <div class="container py-5">
+      <div
+        class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3"
+      >
+        <div>
+          <h3 class="fw-bold mb-1">Position Management</h3>
+          <p class="text-muted mb-0">
+            {{ department.name }} — Manage departmental positions and
+            assignments.
+          </p>
+        </div>
+
+        <a
+          href="{% url 'organization:position_create' department.id %}"
+          class="btn btn-primary"
+        >
+          + Add Position
+        </a>
+      </div>
+
+      {% if messages %} {% for message in messages %}
+      <div class="alert alert-info alert-dismissible fade show">
+        {{ message }}
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+      {% endfor %} {% endif %}
+
+      <div class="page-card">
+        <!-- Positions not assigned to an organisational unit -->
+        <div class="mb-5">
+          <h5 class="fw-bold mb-3">Departmental Positions</h5>
+          <p class="text-muted small">
+            Positions that currently exist directly under this department
+            without being linked to an organisational unit.
+          </p>
+
+          {% if independent_positions %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Position Title</th>
+                  <th>Position Code</th>
+                  <th>Organisational Unit</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for position in independent_positions %}
+                <tr>
+                  <td class="fw-semibold">{{ position.title }}</td>
+                  <td>{{ position.code }}</td>
+                  <td>
+                    <span class="text-muted">Not assigned</span>
+                  </td>
+                  <td>
+                    <span class="badge bg-success">Active</span>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="text-muted">
+            No independent departmental positions have been created yet.
+          </p>
+          {% endif %}
+        </div>
+
+        <hr class="my-4" />
+
+        <!-- Positions assigned to organisational units -->
+        <div>
+          <h5 class="fw-bold mb-3">Positions by Organisational Unit</h5>
+
+          {% if units %} {% for unit in units %}
+          <div class="mb-4">
+            <div class="unit-heading">
+              <h6 class="fw-bold mb-1">{{ unit.name }}</h6>
+              <small class="text-muted">
+                {{ unit.get_unit_type_display }} | Code: {{ unit.code }}
+              </small>
+            </div>
+
+            {% with positions=unit.positions.all %} {% if positions %}
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Position Title</th>
+                    <th>Position Code</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {% for position in positions %} {% if position.is_active %}
+                  <tr>
+                    <td class="fw-semibold">{{ position.title }}</td>
+                    <td>{{ position.code }}</td>
+                    <td>
+                      <span class="badge bg-success">Active</span>
+                    </td>
+                  </tr>
+                  {% endif %} {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <p class="text-muted ms-2">
+              No positions have been created for this unit yet.
+            </p>
+            {% endif %} {% endwith %}
+          </div>
+          {% endfor %} {% else %}
+          <p class="text-muted">
+            No organisational units have been created for this department. You
+            can still create departmental positions.
+          </p>
+          {% endif %}
+        </div>
+
+        <hr class="my-4" />
+
+        <a
+          href="{% url 'organization:org_unit_list' department.id %}"
+          class="btn btn-outline-secondary mt-2"
+        >
+          Manage Organisational Units
+        </a>
+
+        <a
+          href="{% url 'organization:overview' %}"
+          class="btn btn-outline-secondary mt-2"
+        >
+          Back to Organisation Overview
+        </a>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

@@ -61,9 +61,17 @@ class OrgUnit(models.Model):
 
 
 class Position(models.Model):
+    department = models.ForeignKey(
+    Department,
+    on_delete=models.CASCADE,
+    related_name='positions'
+)
+
     org_unit = models.ForeignKey(
         OrgUnit,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name='positions'
     )
 
@@ -74,14 +82,13 @@ class Position(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=['org_unit', 'code'],
-                name='unique_position_code_per_unit'
+                fields=['department', 'code'],
+                name='unique_position_code_per_department'
             )
         ]
 
     def __str__(self):
         return self.title
-
 
 class ReportingLine(models.Model):
     supervisor_position = models.ForeignKey(

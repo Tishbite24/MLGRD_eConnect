@@ -6,7 +6,7 @@ from django.views.decorators.http import require_POST
 from django.db.models import Q, F
 from django.utils import timezone
 
-from .forms import OrgUnitForm
+from .forms import OrgUnitForm, PositionForm
 
 from .models import (
     Department,
@@ -138,6 +138,33 @@ def org_unit_list(request, department_id):
     return render(
         request,
         'organization/org_unit_list.html',
+        {
+            'department': department,
+            'units': units,
+        }
+    )
+@login_required
+def org_unit_deactivated_list(request, department_id):
+    """
+    Displays deactivated organisational units
+    belonging to an authorised department.
+    """
+
+    departments = get_managed_departments(request.user)
+
+    department = get_object_or_404(
+        departments,
+        pk=department_id
+    )
+
+    units = OrgUnit.objects.filter(
+        department=department,
+        is_active=False
+    ).select_related('parent').order_by('name')
+
+    return render(
+        request,
+        'organization/org_unit_deactivated_list.html',
         {
             'department': department,
             'units': units,
@@ -301,4 +328,129 @@ def org_unit_deactivate(request, department_id, unit_id):
     return redirect(
         'organization:org_unit_list',
         department_id=department.id
+    )
+
+@login_required
+@require_POST
+def org_unit_reactivate(request, department_id, unit_id):
+    """
+    Reactivates a previously deactivated organisational unit.
+    A child unit cannot be restored while its parent is inactive.
+    """
+
+    departments = get_managed_departments(request.user)
+
+    department = get_object_or_404(
+        departments,
+        pk=department_id
+    )
+
+    unit = get_object_or_404(
+        OrgUnit,
+        pk=unit_id,
+        department=department,
+        is_active=False
+    )
+
+    # Ensure the parent unit is active before restoring this unit.
+    if unit.parent and not unit.parent.is_active:
+        messages.error(
+            request,
+            f'Cannot reactivate {unit.name} because its parent unit '
+            f'({unit.parent.name}) is still deactivated. '
+            'Reactivate the parent unit first.'
+        )
+
+        return redirect(
+            'organization:org_unit_deactivated_list',
+            department_id=department.id
+        )
+
+    unit.is_active = True
+    unit.save(update_fields=['is_active'])
+
+    messages.success(
+        request,
+        f'{unit.name} was reactivated successfully.'
+    )
+
+    return redirect(
+        'organization:org_unit_deactivated_list',
+        department_id=department.id
+    )
+
+
+@login_required
+def position_list(request, department_id):
+
+    departments = get_managed_departments(request.user)
+
+    department = get_object_or_404(
+        departments,
+        pk=department_id
+    )
+
+    units = OrgUnit.objects.filter(
+        department=department,
+        is_active=True
+    ).prefetch_related('positions').order_by('name')
+
+    independent_positions = Position.objects.filter(
+        department=department,
+        org_unit__isnull=True,
+        is_active=True
+    ).order_by('title')
+
+    return render(
+        request,
+        'organization/position_list.html',
+        {
+            'department': department,
+            'units': units,
+            'independent_positions': independent_positions,
+        }
+    )
+
+
+@login_required
+def position_create(request, department_id):
+
+    departments = get_managed_departments(request.user)
+
+    department = get_object_or_404(
+        departments,
+        pk=department_id
+    )
+
+    if request.method == 'POST':
+        form = PositionForm(
+            request.POST,
+            department=department
+        )
+
+        if form.is_valid():
+            position = form.save(commit=False)
+            position.department = department
+            position.save()
+
+            messages.success(
+                request,
+                f'Position "{position.title}" created successfully.'
+            )
+
+            return redirect(
+                'organization:position_list',
+                department_id=department.id
+            )
+
+    else:
+        form = PositionForm(department=department)
+
+    return render(
+        request,
+        'organization/position_form.html',
+        {
+            'form': form,
+            'department': department,
+        }
     )

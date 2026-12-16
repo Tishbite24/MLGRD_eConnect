@@ -29,4 +29,30 @@ path(
     views.org_unit_deactivate,
     name='org_unit_deactivate'
 ),
+
+path(
+    'department/<int:department_id>/units/deactivated/',
+    views.org_unit_deactivated_list,
+    name='org_unit_deactivated_list'
+),
+
+path(
+    'department/<int:department_id>/units/<int:unit_id>/reactivate/',
+    views.org_unit_reactivate,
+    name='org_unit_reactivate'
+),
+
+
+path(
+    'department/<int:department_id>/positions/',
+   views.position_list,
+   name='position_list'
+),
+
+path(
+    'department/<int:department_id>/positions/create/',
+    views.position_create,
+    name='position_create'
+),
+
 ]

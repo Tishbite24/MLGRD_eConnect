@@ -62,6 +62,20 @@
         >
           + Add Organisational Unit
         </a>
+
+        <a
+          href="{% url 'organization:org_unit_deactivated_list' department.id %}"
+          class="btn btn-outline-secondary"
+        >
+          View Deactivated Units
+        </a>
+
+        <a
+          href="{% url 'organization:position_list' department.id %}"
+          class="btn btn-outline-primary"
+        >
+          Manage Positions
+        </a>
       </div>
 
       {% if messages %} {% for message in messages %}
