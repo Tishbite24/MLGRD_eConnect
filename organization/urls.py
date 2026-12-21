@@ -55,4 +55,10 @@ path(
     name='position_create'
 ),
 
+path(
+    'department/<int:department_id>/positions/<int:position_id>/edit/',
+    views.position_edit,
+    name='position_edit'
+),
+
 ]

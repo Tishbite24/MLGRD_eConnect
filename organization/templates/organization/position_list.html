@@ -86,10 +86,10 @@
       <div class="page-card">
         <!-- Positions not assigned to an organisational unit -->
         <div class="mb-5">
-          <h5 class="fw-bold mb-3">Departmental Positions</h5>
+          <h5 class="fw-bold mb-3">All Department Positions</h5>
           <p class="text-muted small">
-            Positions that currently exist directly under this department
-            without being linked to an organisational unit.
+            All active positions belonging to this department, including those
+            assigned to organisational units.
           </p>
 
           {% if independent_positions %}
@@ -101,6 +101,7 @@
                   <th>Position Code</th>
                   <th>Organisational Unit</th>
                   <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
 
@@ -110,10 +111,22 @@
                   <td class="fw-semibold">{{ position.title }}</td>
                   <td>{{ position.code }}</td>
                   <td>
-                    <span class="text-muted">Not assigned</span>
+                    {% if position.org_unit %} 
+                        {{ position.org_unit.name }}   
+                    {% else %}
+                        <span class="text-muted">Not assigned</span>
+                    {% endif %}
                   </td>
                   <td>
                     <span class="badge bg-success">Active</span>
+                  </td>
+                  <td>
+                    <a
+                      href="{% url 'organization:position_edit' department.id position.id %}"
+                      class="btn btn-sm btn-outline-primary"
+                    >
+                      Edit
+                    </a>
                   </td>
                 </tr>
                 {% endfor %}
@@ -150,6 +163,7 @@
                     <th>Position Title</th>
                     <th>Position Code</th>
                     <th>Status</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
 
@@ -160,6 +174,14 @@
                     <td>{{ position.code }}</td>
                     <td>
                       <span class="badge bg-success">Active</span>
+                    </td>
+                    <td>
+                      <a
+                        href="{% url 'organization:position_edit' department.id position.id %}"
+                        class="btn btn-sm btn-outline-primary"
+                      >
+                        Edit
+                      </a>
                     </td>
                   </tr>
                   {% endif %} {% endfor %}

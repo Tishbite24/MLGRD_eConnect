@@ -16,6 +16,7 @@ from .models import (
 )
 
 
+
 def get_managed_departments(user):
     """
     Returns the departments an authenticated administrator
@@ -43,8 +44,7 @@ def get_managed_departments(user):
         role__permissions__codename='manage_department_organization',
         role__permissions__content_type__app_label='organization',
         position__is_active=True,
-        position__org_unit__is_active=True,
-        position__org_unit__department__is_active=True,
+        position__department__is_active=True,
     ).filter(
         Q(start_date__isnull=True) | Q(start_date__lte=today),
         Q(end_date__isnull=True) | Q(end_date__gte=today),
@@ -52,13 +52,13 @@ def get_managed_departments(user):
         Q(role__department__isnull=True)
         | Q(
             role__department_id=F(
-                'position__org_unit__department_id'
+                'position__department_id'
             )
         )
     )
 
     department_ids = assignments.values_list(
-        'position__org_unit__department_id',
+        'position__department_id',
         flat=True
     ).distinct()
 
@@ -82,15 +82,14 @@ def organization_overview(request):
     today = timezone.localdate()
 
     active_assignments = UserPosition.objects.filter(
-        user__is_active=True,
-        role__is_active=True,
-        position__is_active=True,
-        position__org_unit__is_active=True,
-        position__org_unit__department__in=departments,
-    ).filter(
-        Q(start_date__isnull=True) | Q(start_date__lte=today),
-        Q(end_date__isnull=True) | Q(end_date__gte=today),
-    )
+    user__is_active=True,
+    role__is_active=True,
+    position__is_active=True,
+    position__department__in=departments,
+).filter(
+    Q(start_date__isnull=True) | Q(start_date__lte=today),
+    Q(end_date__isnull=True) | Q(end_date__gte=today),
+)
 
     context = {
         'departments': departments,
@@ -102,9 +101,8 @@ def organization_overview(request):
         ).count(),
 
         'position_count': Position.objects.filter(
-            org_unit__department_id__in=department_ids,
-            org_unit__is_active=True,
-            is_active=True
+           department_id__in=department_ids,
+           is_active=True
         ).count(),
 
         'staff_assignment_count': active_assignments.count(),
@@ -380,6 +378,7 @@ def org_unit_reactivate(request, department_id, unit_id):
     )
 
 
+
 @login_required
 def position_list(request, department_id):
 
@@ -397,7 +396,6 @@ def position_list(request, department_id):
 
     independent_positions = Position.objects.filter(
         department=department,
-        org_unit__isnull=True,
         is_active=True
     ).order_by('title')
 
@@ -452,5 +450,58 @@ def position_create(request, department_id):
         {
             'form': form,
             'department': department,
+        }
+    )
+
+
+@login_required
+def position_edit(request, department_id, position_id):
+
+    departments = get_managed_departments(request.user)
+
+    department = get_object_or_404(
+        departments,
+        pk=department_id
+    )
+
+    position = get_object_or_404(
+        Position,
+        pk=position_id,
+        department=department
+    )
+
+    if request.method == 'POST':
+        form = PositionForm(
+            request.POST,
+            instance=position,
+            department=department
+        )
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                f'Position "{position.title}" updated successfully.'
+            )
+
+            return redirect(
+                'organization:position_list',
+                department_id=department.id
+            )
+
+    else:
+        form = PositionForm(
+            instance=position,
+            department=department
+        )
+
+    return render(
+        request,
+        'organization/position_form.html',
+        {
+            'form': form,
+            'department': department,
+            'position': position,
         }
     )
