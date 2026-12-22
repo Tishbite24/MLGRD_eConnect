@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ item.reference_number }} | e-Connect{% endblock %}
+{% block content %}
+<div class="page-header shadow-sm d-flex justify-content-between align-items-start flex-wrap gap-2">
+  <div>
+    <div class="text-muted small mb-1">Department-based correspondence</div>
+    <h3 class="fw-bold mb-1">{{ item.reference_number }}</h3>
+    <p class="text-muted mb-0">{{ item.subject }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'tasks:create' %}?correspondence={{ item.pk }}" class="btn btn-primary">Create Task</a>
+    <a href="{% url 'correspondence:edit' item.pk %}" class="btn btn-outline-primary">Edit</a>
+    <a href="{% url 'correspondence:list' %}" class="btn btn-outline-secondary">Back to Registry</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card card-soft shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="fw-bold text-brand mb-3">Record Details</h6>
+        <div class="row g-3">
+          <div class="col-md-6"><div class="text-muted small">Type</div><div class="fw-semibold">{{ item.get_correspondence_type_display }}</div></div>
+          <div class="col-md-6"><div class="text-muted small">Department</div><div class="fw-semibold">{{ item.department.name }} ({{ item.department.code }})</div></div>
+          <div class="col-md-6"><div class="text-muted small">Unit</div><div>{{ item.org_unit.name|default:"-" }}</div></div>
+          <div class="col-md-6"><div class="text-muted small">Confidentiality</div><div>{{ item.get_confidentiality_display }}</div></div>
+          <div class="col-md-6"><div class="text-muted small">Sender / From</div><div>{{ item.sender|default:"-" }}</div></div>
+          <div class="col-md-6"><div class="text-muted small">Recipient / To</div><div>{{ item.recipient|default:"-" }}</div></div>
+          <div class="col-12"><div class="text-muted small">Description / Remarks</div><div>{{ item.description|default:"No description provided."|linebreaksbr }}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-soft shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="fw-bold text-brand mb-3">Attachment</h6>
+        {% if item.document %}
+          <p class="mb-2">Scanned/digital copy attached.</p>
+          <a href="{{ item.document.url }}" target="_blank" class="btn btn-outline-primary btn-sm">Open / Download Attachment</a>
+          <div class="text-muted small mt-2">{{ item.document.name }}</div>
+        {% else %}
+          <p class="text-muted mb-0">No attachment uploaded.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card card-soft shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold text-brand mb-0">Linked Tasks</h6>
+          <a href="{% url 'tasks:create' %}?correspondence={{ item.pk }}" class="btn btn-sm btn-outline-primary">+ Add Task</a>
+        </div>
+        {% for task in item.tasks.all %}
+          <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
+            <div>
+              <div class="fw-semibold small"><a href="{% url 'tasks:detail' task.pk %}" class="text-decoration-none">{{ task.title }}</a></div>
+              <div class="text-muted small">{{ task.get_status_display }}{% if task.due_date %} · Due {{ task.due_date|date:"d M Y" }}{% endif %}</div>
+            </div>
+            <span class="badge bg-secondary">{{ task.get_priority_display }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">No tasks linked to this correspondence yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card card-soft shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="fw-bold text-brand mb-3">Status & Tracking</h6>
+        <div class="mb-2"><div class="text-muted small">Status</div><span class="badge bg-secondary">{{ item.get_status_display }}</span></div>
+        <div class="mb-2"><div class="text-muted small">Priority</div><span class="badge bg-light text-dark border">{{ item.get_priority_display }}</span></div>
+        <div class="mb-2"><div class="text-muted small">Assigned To</div><div>{{ item.assigned_to.get_full_name|default:item.assigned_to.username|default:"Unassigned" }}</div></div>
+        <div class="mb-2"><div class="text-muted small">Due Date</div><div>{{ item.due_date|date:"d M Y"|default:"-" }}</div></div>
+        <div class="mb-2"><div class="text-muted small">Letter Date</div><div>{{ item.letter_date|date:"d M Y"|default:"-" }}</div></div>
+        <div class="mb-2"><div class="text-muted small">Date Received</div><div>{{ item.received_date|date:"d M Y"|default:"-" }}</div></div>
+      </div>
+    </div>
+    <div class="card card-soft shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-bold text-brand mb-3">Audit</h6>
+        <div class="mb-2"><div class="text-muted small">Created By</div><div>{{ item.created_by.get_full_name|default:item.created_by.username }}</div></div>
+        <div class="mb-2"><div class="text-muted small">Created At</div><div>{{ item.created_at|date:"d M Y, H:i" }}</div></div>
+        <div class="mb-0"><div class="text-muted small">Last Updated</div><div>{{ item.updated_at|date:"d M Y, H:i" }}</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

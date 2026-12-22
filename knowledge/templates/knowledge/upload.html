@@ -1,29 +1,24 @@
-{% extends "admin/base_site.html" %} {% block content %}
-<div class="container mt-4">
-  <h2 class="mb-4">Upload Document</h2>
-
-  <form method="POST" enctype="multipart/form-data">
-    {% csrf_token %}
-
-    <div class="card p-4">
-      <h5 class="mb-3">Document Information</h5>
-
+{% extends "base.html" %}
+{% block title %}Upload Document | e-Connect{% endblock %}
+{% block content %}
+<div class="page-header shadow-sm">
+  <h3 class="fw-bold mb-2">Upload Document</h3>
+  <p class="text-muted mb-0">Add a document to the knowledge library (department-based access rules apply).</p>
+</div>
+<div class="card card-soft shadow-sm">
+  <div class="card-body p-4">
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <h6 class="fw-bold text-brand mb-3">Document Information</h6>
       {{ document_form.as_p }}
-
-      <hr />
-
-      <h5 class="mb-3">Document File</h5>
-
+      <hr>
+      <h6 class="fw-bold text-brand mb-3">Document File</h6>
       {{ version_form.as_p }}
-
-      <div class="mt-4">
+      <div class="mt-4 d-flex gap-2">
         <button type="submit" class="btn btn-primary">Upload Document</button>
-
-        <a href="{% url 'knowledge:library' %}" class="btn btn-secondary">
-          Cancel
-        </a>
+        <a href="{% url 'knowledge:library' %}" class="btn btn-outline-secondary">Cancel</a>
       </div>
-    </div>
-  </form>
+    </form>
+  </div>
 </div>
 {% endblock %}

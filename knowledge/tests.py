@@ -5,6 +5,7 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 
 from .models import Document, DocumentCategory
+from organization.models import Department
 from .views import can_access_document
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
@@ -33,12 +34,17 @@ class DocumentAccessPermissionTests(TestCase):
         self.category = DocumentCategory.objects.create(
             name='General Documents'
         )
+        self.department = Department.objects.create(
+            name='Test Department',
+            code='TEST'
+        )
 
     def create_document(self, confidentiality):
         return Document.objects.create(
             title=f'{confidentiality} Document',
             category=self.category,
             owner=self.user,
+            department=self.department,
             confidentiality=confidentiality
         )
 
@@ -124,7 +130,7 @@ class DocumentAccessPermissionTests(TestCase):
             uploaded_by=self.user
         )
 
-    def test_authorised_user_can_download_document(self):
+    def test_authorised_user_can_view_document(self):
         version = self.create_document_version('PUBLIC')
 
         self.client.force_login(self.user)
@@ -138,7 +144,7 @@ class DocumentAccessPermissionTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(
-            'attachment',
+            'inline',
             response['Content-Disposition']
         )
 

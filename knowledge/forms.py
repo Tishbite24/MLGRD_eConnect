@@ -68,15 +68,17 @@ class DocumentForm(forms.ModelForm):
                 user=user,
                 role__is_active=True,
                 position__is_active=True,
-                position__org_unit__is_active=True,
-                position__org_unit__department__is_active=True,
+                position__department__is_active=True,
+            ).filter(
+                Q(position__org_unit__isnull=True) | Q(position__org_unit__is_active=True),
+                Q(position__org_unit__isnull=True) | Q(position__org_unit__department__is_active=True),
             ).filter(
                 Q(start_date__isnull=True) | Q(start_date__lte=today),
                 Q(end_date__isnull=True) | Q(end_date__gte=today),
             )
 
             department_ids = assignments.values_list(
-                'position__org_unit__department_id',
+                'position__department_id',
                 flat=True
             ).distinct()
 

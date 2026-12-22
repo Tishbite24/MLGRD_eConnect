@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit Task{% else %}Create Task{% endif %} | e-Connect{% endblock %}
+{% block content %}
+<div class="page-header shadow-sm">
+  <h3 class="fw-bold mb-2">{% if mode == 'edit' %}Edit Task{% else %}Create Task{% endif %}</h3>
+  <p class="text-muted mb-0">{% if mode == 'edit' %}Update task details and status.{% else %}Create a department-based task and optionally link it to correspondence.{% endif %}</p>
+</div>
+<div class="card card-soft shadow-sm">
+  <div class="card-body p-4">
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Title *</label>
+          {{ form.title }}<div class="text-danger small">{{ form.title.errors }}</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Department *</label>
+          {{ form.department }}<div class="text-danger small">{{ form.department.errors }}</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Linked Correspondence (optional)</label>
+          {{ form.correspondence }}<div class="text-danger small">{{ form.correspondence.errors }}</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Description</label>
+          {{ form.description }}<div class="text-danger small">{{ form.description.errors }}</div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Priority</label>
+          {{ form.priority }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Status</label>
+          {{ form.status }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Due Date</label>
+          {{ form.due_date }}
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">{% if mode == 'edit' %}Save Changes{% else %}Create Task{% endif %}</button>
+        <a href="{% if mode == 'edit' %}{% url 'tasks:detail' task.pk %}{% else %}{% url 'tasks:list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

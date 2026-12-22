@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Correspondence Registry | e-Connect{% endblock %}
+{% block content %}
+<div class="page-header shadow-sm d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div>
+    <h3 class="fw-bold mb-2">Correspondence Registry</h3>
+    <p class="text-muted mb-0">Department-based register of incoming, outgoing and internal correspondence.</p>
+  </div>
+  <a href="{% url 'correspondence:create' %}" class="btn btn-primary">+ Register Correspondence</a>
+</div>
+
+<div class="card card-soft shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Search</label>
+        <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Reference, subject, sender, recipient...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Department</label>
+        <select name="department" class="form-select">
+          <option value="">All my departments</option>
+          {% for d in departments %}
+            <option value="{{ d.id }}" {% if selected_department == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }} ({{ d.code }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Type</label>
+        <select name="type" class="form-select">
+          <option value="">All types</option>
+          {% for val,label in type_choices %}
+            <option value="{{ val }}" {% if selected_type == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All statuses</option>
+          {% for val,label in status_choices %}
+            <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1 d-flex align-items-end">
+        <button class="btn btn-primary w-100" type="submit">Go</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card card-soft shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0 text-brand">Records</h5>
+      <span class="text-muted small">{{ items|length }} record(s)</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Reference</th><th>Subject</th><th>Type</th><th>Department</th><th>Status</th><th>Priority</th><th>Due</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td class="fw-semibold">{{ item.reference_number }}</td>
+            <td>{{ item.subject|truncatechars:55 }}</td>
+            <td><span class="badge bg-light text-dark border">{{ item.get_correspondence_type_display }}</span></td>
+            <td>{{ item.department.code }}</td>
+            <td>
+              {% if item.status == 'CLOSED' or item.status == 'COMPLETED' %}
+                <span class="badge bg-success">{{ item.get_status_display }}</span>
+              {% elif item.status == 'PENDING_APPROVAL' %}
+                <span class="badge bg-warning text-dark">{{ item.get_status_display }}</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ item.get_status_display }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if item.priority == 'URGENT' or item.priority == 'HIGH' %}
+                <span class="badge bg-danger">{{ item.get_priority_display }}</span>
+              {% else %}
+                <span class="badge bg-light text-dark border">{{ item.get_priority_display }}</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted">{{ item.due_date|date:"d M Y"|default:"-" }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'correspondence:detail' item.pk %}">Open</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No correspondence found for your department(s).</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
