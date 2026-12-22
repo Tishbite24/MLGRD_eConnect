@@ -4,6 +4,7 @@ from django.db import models, transaction
 from django.db.models import Q
 
 from work.models import WorkItem
+from correspondence.models import Correspondence
 
 
 class Task(models.Model):
@@ -35,6 +36,22 @@ class Task(models.Model):
         null=True,
         blank=True,
         related_name='tasks'
+    )
+
+    correspondence = models.ForeignKey(
+        Correspondence,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='tasks'
+    )
+
+    department = models.ForeignKey(
+        'organization.Department',
+        on_delete=models.PROTECT,
+        related_name='tasks',
+        null=True,
+        blank=True,
     )
 
     created_by = models.ForeignKey(
@@ -225,3 +242,17 @@ class TaskHistory(models.Model):
 
     def __str__(self):
         return f'{self.task.title} - {self.action}'
+
+
+class TaskComment(models.Model):
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='comments')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='task_comments')
+    body = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f'Comment by {self.author} on {self.task}'
+

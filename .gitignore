@@ -1,0 +1,20 @@
+# Local configuration and secrets
+.env
+
+# Python environments and generated files
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local databases, backups, and uploads
+db.sqlite3
+*.sqlite3
+*.backup
+media/
+
+# Editor and test artefacts
+.vscode/
+.pytest_cache/
+.coverage
+htmlcov/

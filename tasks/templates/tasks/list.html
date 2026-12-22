@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Tasks | e-Connect{% endblock %}
+{% block content %}
+<div class="page-header shadow-sm d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div>
+    <h3 class="fw-bold mb-2">Tasks</h3>
+    <p class="text-muted mb-0">Department-based task tracking (assign, follow up, and record history).</p>
+  </div>
+  <a href="{% url 'tasks:create' %}" class="btn btn-primary">+ Create Task</a>
+</div>
+
+<div class="card card-soft shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Search</label>
+        <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Task title, description, correspondence ref...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All statuses</option>
+          {% for val,label in status_choices %}
+            <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Filter</label>
+        <select name="mine" class="form-select">
+          <option value="">All tasks</option>
+          <option value="1" {% if mine == '1' %}selected{% endif %}>Assigned to me</option>
+        </select>
+      </div>
+      <div class="col-md-1 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit">Go</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="card card-soft shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead><tr><th>Task</th><th>Department</th><th>Correspondence</th><th>Status</th><th>Priority</th><th>Due</th><th></th></tr></thead>
+        <tbody>
+          {% for task in tasks %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ task.title }}</div>
+              <div class="text-muted small">By {{ task.created_by.get_full_name|default:task.created_by.username }}</div>
+            </td>
+            <td>{{ task.department.code|default:"-" }}</td>
+            <td>{% if task.correspondence %}<a href="{% url 'correspondence:detail' task.correspondence.pk %}" class="text-decoration-none">{{ task.correspondence.reference_number }}</a>{% else %}-{% endif %}</td>
+            <td><span class="badge bg-secondary">{{ task.get_status_display }}</span></td>
+            <td>{% if task.priority == 'HIGH' or task.priority == 'CRITICAL' %}<span class="badge bg-danger">{{ task.get_priority_display }}</span>{% else %}<span class="badge bg-light text-dark border">{{ task.get_priority_display }}</span>{% endif %}</td>
+            <td class="small text-muted">{{ task.due_date|date:"d M Y"|default:"-" }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'tasks:detail' task.pk %}">Open</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No tasks found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

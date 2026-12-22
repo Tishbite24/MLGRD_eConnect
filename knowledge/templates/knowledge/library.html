@@ -1,304 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Knowledge Library | e-Connect{% endblock %}
+{% block content %}
+<div class="page-header shadow-sm d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div>
+    <h3 class="fw-bold mb-2">Knowledge Library</h3>
+    <p class="text-muted mb-0">Access, search and manage organisational documents and knowledge resources.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'knowledge:upload' %}" class="btn btn-primary">+ Upload Document</a>
+    <a href="{% url 'knowledge:archived' %}" class="btn btn-outline-primary">Archived</a>
+  </div>
+</div>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Knowledge Library | e-Connect</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
-
-    <style>
-        body {
-            background-color: #f5f7fb;
-            font-family: Arial, sans-serif;
-        }
-
-        .navbar {
-            background-color: #12345a;
-        }
-
-        .page-header {
-            background: #ffffff;
-            padding: 25px;
-            border-radius: 10px;
-            margin-bottom: 25px;
-        }
-
-        .document-card {
-            border: none;
-            border-radius: 10px;
-            transition: 0.2s;
-        }
-
-        .document-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 18px rgba(0,0,0,0.08);
-        }
-
-        .document-icon {
-            font-size: 30px;
-            color: #12345a;
-        }
-
-        .btn-primary {
-            background-color: #12345a;
-            border-color: #12345a;
-        }
-
-        .btn-primary:hover {
-            background-color: #0b2542;
-        }
-    </style>
-</head>
-
-<body>
-
-<!-- Navigation -->
-<nav class="navbar navbar-expand-lg navbar-dark">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="#">
-            e-Connect
-        </a>
-
-        <span class="navbar-text text-white">
-            Knowledge Management
-        </span>
-        <a href="{% url 'knowledge:archived' %}"
-   class="btn btn-outline-light btn-sm">
-    Archived Documents
-</a>
-    </div>
-</nav>
-
-<div class="container py-4">
-
-    <!-- Page Header -->
-    <div class="page-header shadow-sm">
-        <h3 class="fw-bold mb-2">Knowledge Library</h3>
-
-        <p class="text-muted mb-0">
-            Access, search and manage organisational documents
-            and knowledge resources.
-        </p>
-    </div>
-
-    <!-- Search and Filter -->
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
-
-            <form method="GET" action="{% url 'knowledge:library' %}">
-                <div class="row g-3">
-
-                    <div class="col-md-7">
-                        <label class="form-label">Search Documents</label>
-                        <input
-                            type="text"
-                            name="q"
-                            class="form-control"
-                            placeholder="Search by title, description or tags..."
-                            value="{{ search_query }}"
-                        >
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label">Category</label>
-
-                        <select name="category" class="form-select">
-                            <option value="">All Categories</option>
-
-                            {% for category in categories %}
-                                <option
-                                    value="{{ category.id }}"
-                                    {% if selected_category == category.id|stringformat:"s" %}
-                                        selected
-                                    {% endif %}
-                                >
-                                    {{ category.name }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">
-                            Search
-                        </button>
-                    </div>
-
-                </div>
-            </form>
-
+<div class="card card-soft shadow-sm mb-4">
+  <div class="card-body">
+    <form method="GET" action="{% url 'knowledge:library' %}">
+      <div class="row g-3">
+        <div class="col-md-7">
+          <label class="form-label">Search Documents</label>
+          <input type="text" name="q" class="form-control" placeholder="Search by title, description or tags..." value="{{ search_query }}">
         </div>
-    </div>
-
-    <!-- Document Results -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">Available Documents</h5>
-
-        <span class="text-muted small">
-            {{ documents|length }} document(s) found
-        </span>
-    </div>
-
-    <div class="row g-3">
-
-        {% for document in documents %}
-
-            <div class="col-md-6 col-lg-4">
-
-                <div class="card document-card shadow-sm h-100">
-                    <div class="card-body">
-
-                        <div class="d-flex justify-content-between mb-3">
-                            <span class="document-icon">📄</span>
-
-                            <span class="badge bg-success">
-                                {{ document.get_status_display }}
-                            </span>
-                        </div>
-                        
-
-                        <h6 class="fw-bold">
-                            {{ document.title }}
-                        </h6>
-
-                        <p class="text-muted small">
-                            {{ document.description|default:"No description provided."|truncatewords:20 }}
-                        </p>
-
-                        <hr>
-
-                        <div class="small text-muted mb-2">
-                            <strong>Category:</strong>
-                            {{ document.category.name }}
-                        </div>
-
-                        <div class="small text-muted mb-2">
-                            <strong>Uploaded by:</strong>
-                            {{ document.owner.get_full_name|default:document.owner.username }}
-                        </div>
-
-                        <div class="small text-muted mb-3">
-                            <strong>Last updated:</strong>
-                            {{ document.updated_at|date:"d M Y" }}
-                        </div>
-
-                        <div class="small mb-3">
-                            <strong>Tags:</strong>
-                            {{ document.tags|default:"No tags" }}
-                        </div>
-                        {% if perms.knowledge.archive_document %}
-    <form method="POST"
-          action="{% url 'knowledge:archive' document.id %}"
-          class="mt-3">
-
-        {% csrf_token %}
-
-        <button type="submit"
-                class="btn btn-sm btn-outline-danger"
-                onclick="return confirm('Are you sure you want to archive this document?');">
-            Archive Document
-        </button>
-
+        <div class="col-md-3">
+          <label class="form-label">Category</label>
+          <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+              <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+      </div>
     </form>
-{% endif %}
+  </div>
+</div>
 
-                        
-<div class="border-top pt-3">
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="fw-bold mb-0 text-brand">Available Documents</h5>
+  <span class="text-muted small">{{ documents|length }} document(s) found</span>
+</div>
 
-    <!-- Version Information -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-
-        <strong class="small">Document Versions</strong>
-
-        <span class="badge bg-secondary">
-            {{ document.versions.count }} Version(s)
-        </span>
-
-    </div>
-
-    <!-- Available Versions -->
-    {% for version in document.versions.all %}
-
-        <div class="d-flex justify-content-between align-items-center mt-2">
-
-            <span class="small text-muted">
-                Version {{ version.version_number }}
-
-                {% if forloop.first %}
-                    <span class="badge bg-success">Latest</span>
-                {% endif %}
-            </span>
-
-            {% if version.file %}
-                <a href="{% url 'knowledge:download_version' version.id %}"
-                 class="btn btn-sm btn-outline-primary">
-                  View / Download
-                </a>
-             {% endif %}
-
+<div class="row g-3">
+  {% for document in documents %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card card-soft shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-3">
+          <span class="text-brand fw-bold">DOC</span>
+          <span class="badge bg-success">{{ document.get_status_display }}</span>
         </div>
-
-    {% empty %}
-
-        <p class="small text-muted">
-            No files uploaded yet.
-        </p>
-
-    {% endfor %}
-
-    <!-- Version Management Actions -->
-              <div class="d-grid gap-2 mt-3">
-
-                  <a href="{% url 'knowledge:version_history' document.id %}"
-                     class="btn btn-sm btn-outline-dark">
-                      View Version History
-                  </a>
-
-                   {% if perms.knowledge.add_document_version %}
-                      <a href="{% url 'knowledge:add_version' document.id %}"
-                         class="btn btn-sm btn-primary">
-                          + Upload New Version
-                      </a>
-                 {% endif %}
-
-              </div>
-
-</div>
-
-
-                    </div>
-                </div>
-
-            </div>
-
-        {% empty %}
-
-            <div class="col-12">
-                <div class="card border-0 shadow-sm text-center p-5">
-                    <h5 class="text-muted">No documents found</h5>
-
-                    <p class="text-muted mb-0">
-                        There are currently no documents matching your search.
-                    </p>
-                </div>
-            </div>
-
-        {% endfor %}
-
+        <h6 class="fw-bold">{{ document.title }}</h6>
+        <p class="text-muted small">{{ document.description|default:"No description provided."|truncatewords:20 }}</p>
+        <hr>
+        <div class="small text-muted mb-2"><strong>Category:</strong> {{ document.category.name }}</div>
+        <div class="small text-muted mb-2"><strong>Uploaded by:</strong> {{ document.owner.get_full_name|default:document.owner.username }}</div>
+        <div class="small text-muted mb-3"><strong>Last updated:</strong> {{ document.updated_at|date:"d M Y" }}</div>
+        <div class="small mb-3"><strong>Tags:</strong> {{ document.tags|default:"No tags" }}</div>
+        {% if perms.knowledge.archive_document %}
+        <form method="POST" action="{% url 'knowledge:archive' document.id %}" class="mt-3">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to archive this document?');">Archive Document</button>
+        </form>
+        {% endif %}
+        <div class="border-top pt-3">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <strong class="small">Document Versions</strong>
+            <span class="badge bg-secondary">{{ document.versions.count }} Version(s)</span>
+          </div>
+          {% for version in document.versions.all %}
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <span class="small text-muted">Version {{ version.version_number }} {% if forloop.first %}<span class="badge bg-success">Latest</span>{% endif %}</span>
+            {% if version.file %}
+              <a href="{% url 'knowledge:download_version' version.id %}" class="btn btn-sm btn-outline-primary">View / Download</a>
+            {% endif %}
+          </div>
+          {% empty %}
+          <p class="small text-muted">No files uploaded yet.</p>
+          {% endfor %}
+          <div class="d-grid gap-2 mt-3">
+            <a href="{% url 'knowledge:version_history' document.id %}" class="btn btn-sm btn-outline-dark">View Version History</a>
+            {% if perms.knowledge.add_document_version %}
+              <a href="{% url 'knowledge:add_version' document.id %}" class="btn btn-sm btn-primary">+ Upload New Version</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
     </div>
-
-    <!-- Footer -->
-    <footer class="text-center text-muted small mt-5 mb-3">
-        e-Connect | Ministry of Local Government and Rural Development
-    </footer>
-
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="card card-soft shadow-sm text-center p-5">
+      <h5 class="text-muted">No documents found</h5>
+      <p class="text-muted mb-0">There are currently no documents matching your search.</p>
+    </div>
+  </div>
+  {% endfor %}
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-</script>
-
-</body>
-</html>
+{% endblock %}

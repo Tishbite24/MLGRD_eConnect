@@ -60,15 +60,14 @@ class OrgUnitForm(forms.ModelForm):
                 )
 
             # Prevent a unit from becoming its own ancestor.
-            current = parent
-
-            while current:
-                if self.instance.pk == current.pk:
-                    raise forms.ValidationError(
-                        'This selection would create a circular hierarchy.'
-                    )
-
-                current = current.parent
+            if self.instance.pk:
+                current = parent
+                while current:
+                    if current.pk == self.instance.pk:
+                        raise forms.ValidationError(
+                            'This selection would create a circular hierarchy.'
+                        )
+                    current = current.parent
 
         return parent
 

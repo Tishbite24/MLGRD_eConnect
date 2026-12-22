@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | e-Connect{% endblock %}
+{% block content %}
+<div class="page-header shadow-sm">
+  <h3 class="fw-bold mb-2">Dashboard</h3>
+  <p class="text-muted mb-0">Overview of departmental correspondence and work (department-based).</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6 col-lg-3">
+    <div class="card card-soft shadow-sm h-100"><div class="card-body">
+      <div class="stat-label">My Departments</div>
+      <div class="stat-number">{{ department_count }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="card card-soft shadow-sm h-100"><div class="card-body">
+      <div class="stat-label">Total Correspondence</div>
+      <div class="stat-number">{{ correspondence_total }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="card card-soft shadow-sm h-100"><div class="card-body">
+      <div class="stat-label">Open / In Progress</div>
+      <div class="stat-number">{{ open_count }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="card card-soft shadow-sm h-100"><div class="card-body">
+      <div class="stat-label">Overdue</div>
+      <div class="stat-number text-danger">{{ overdue_count }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card card-soft shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0 text-brand">Recent Correspondence</h5>
+          <a href="{% url 'correspondence:list' %}" class="btn btn-sm btn-outline-primary">View all</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Reference</th><th>Subject</th><th>Department</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for item in recent_items %}
+              <tr>
+                <td class="fw-semibold"><a href="{% url 'correspondence:detail' item.pk %}" class="text-decoration-none">{{ item.reference_number }}</a></td>
+                <td>{{ item.subject|truncatechars:50 }}</td>
+                <td>{{ item.department.code }}</td>
+                <td><span class="badge bg-secondary">{{ item.get_status_display }}</span></td>
+                <td class="text-muted small">{{ item.created_at|date:"d M Y" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No correspondence records yet. <a href="{% url 'correspondence:create' %}">Register the first one</a>.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card card-soft shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="fw-bold text-brand mb-3">Quick Actions</h6>
+        <div class="d-grid gap-2">
+          <a href="{% url 'correspondence:create' %}" class="btn btn-primary">Register Correspondence</a>
+          <a href="{% url 'correspondence:list' %}" class="btn btn-outline-primary">View Registry</a>
+          <a href="{% url 'knowledge:library' %}" class="btn btn-outline-primary">Knowledge Library</a>
+        </div>
+      </div>
+    </div>
+    <div class="card card-soft shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-bold text-brand mb-2">Scope</h6>
+        <p class="text-muted small mb-0">Correspondence is <strong>department-based</strong>. You can only see and manage records for departments you are assigned to. Reference numbers are generated per department (e.g. IN/2026/DEPT/0001).</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
