@@ -8,4 +8,9 @@ urlpatterns = [
     path('register/', views.correspondence_create, name='create'),
     path('<int:pk>/', views.correspondence_detail, name='detail'),
     path('<int:pk>/edit/', views.correspondence_edit, name='edit'),
+    path(
+        '<int:pk>/attachment/',
+        views.correspondence_attachment,
+        name='attachment'
+    ),
 ]

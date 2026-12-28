@@ -12,6 +12,7 @@ db.sqlite3
 *.sqlite3
 *.backup
 media/
+private_media/
 
 # Editor and test artefacts
 .vscode/

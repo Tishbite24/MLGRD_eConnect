@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models, transaction
 from django.utils import timezone
+from .storage import PrivateCorrespondenceStorage
 
 from organization.models import Department, OrgUnit
 
@@ -57,7 +58,12 @@ class Correspondence(models.Model):
         default='INTERNAL',
     )
 
-    document = models.FileField(upload_to='correspondence/%Y/%m/', null=True, blank=True)
+    document = models.FileField(
+        storage=PrivateCorrespondenceStorage(),
+        upload_to='%Y/%m/',
+        null=True,
+        blank=True
+    )
 
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='created_correspondence'
@@ -72,8 +78,22 @@ class Correspondence(models.Model):
     class Meta:
         ordering = ['-created_at']
         permissions = [
-            ('view_department_correspondence', 'Can view department correspondence'),
-            ('manage_department_correspondence', 'Can manage department correspondence'),
+            (
+                'view_department_correspondence',
+                'Can view department correspondence'
+            ),
+            (
+                'manage_department_correspondence',
+                'Can manage department correspondence'
+            ),
+            (
+                'view_confidential_correspondence',
+                'Can view confidential correspondence'
+            ),
+            (
+                'view_restricted_correspondence',
+                'Can view restricted correspondence'
+            ),
         ]
 
     def __str__(self):
